@@ -1,0 +1,97 @@
+---
+title: "Palestine and events"
+author: "Sarah Abdela"
+format: html
+editor: visual
+---
+
+## Palestine
+
+This dataset shows political violence events and fatalities in Palestine by region, district, month, and year.\
+The main variables I use in this project are \`admin1\`, \`admin2\`, \`month\`, \`year\`, \`events\`, and \`fatalities\`. There are 5 categorical and 3 quantitative variables.\
+I want to explore whether places with more events also tend to have more fatalities and try to see the relation between how fatalities increase when violent events occur.\
+Source
+
+<https://data.humdata.org/dataset/political-violence-events-and-fatalities>
+
+```{r}
+# Load libraries for plotting, cleaning and regression
+library(tidyverse)
+library(janitor)
+library(ggfortify)
+# Read the dataset into R
+palestine <- read_csv("palestine_events.csv")
+# Viewing the first 6 rows using head()
+head(palestine)
+# Cleaning and removing missing values
+palestine <- palestine %>%
+  clean_names() %>%
+  drop_na(events, fatalities, admin1, month, year)
+# View again
+head(palestine)
+```
+
+```{r}
+# Create scatterplot of events vs fatalities
+p1 <- ggplot(palestine, aes(x = events, y = fatalities, color = admin1)) +
+  labs(
+    title = "Fatalities versus Events in Palestine",
+    caption = "Source: ACLED",
+    x = "Number of Events",
+    y = "Number of Fatalities",
+    color = "Region"
+  ) +
+  theme_minimal(base_size = 12)
+
+p1 + geom_point()
+```
+
+```{r}
+# add the regression line
+p2 <- p1 +
+  geom_point() +
+  geom_smooth(method = "lm", se = FALSE)
+
+p2
+
+```
+
+```{r}
+# Final plot with better colors and theme
+p3 <- ggplot(palestine, aes(x = events, y = fatalities, color = admin1)) +
+  geom_point() +
+  geom_smooth(method = "lm", formula = y ~ x, se = FALSE) +
+  labs(
+    title = "Political Violence Events versus Fatalities in Palestine",
+    caption = "Source: ACLED",
+    x = "Number of Events",
+    y = "Number of Fatalities",
+    color = "Region"
+  ) +
+  scale_color_brewer(palette = "Set1") +
+  theme_bw()
+
+p3
+```
+
+```{r}
+# Calculate correlation
+cor(palestine$events, palestine$fatalities)
+```
+
+```{r}
+
+# Fit linear regression model
+fit1 <- lm(fatalities ~ events, data = palestine)
+
+summary(fit1)
+```
+
+```{r}
+# Show regression diagnostic plots
+autoplot(fit1)
+```
+
+Summary
+
+I cleaned the data by first loading the dataset using read_csv(). Then I used clean_names() to make all column names lowercase and easier to use in R. After that, I removed rows that had missing values in important variables such as events, fatalities, region (admin1), month, and year. This made the dataset cleaner and ready for analysis. For the visualization, each point represents an observation in the dataset, and the colors represent different regions. I also added a linear regression line to help show the general trend in the data. The regression results show a positive relationship between events and fatalities. Specifically, the slope is about 2.59, which means that for each additional event, fatalities increase by about 2.59 on average. The p-value is extremely small, which indicates that this relationship is statistically significant, and the adjusted R-squared value of about 0.517 shows that around 51.7% of the variation in fatalities is explained by the number of events. I wish I could include how many people are dying in one family after each attack. I think this detail would open up many eyes because it shows the severity of the situation and the level of impact that each event can have.
